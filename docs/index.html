@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP Process Guide: what do I do next?</title>
+<style>
+:root{--bg:#f6f7fb;--fg:#17203a;--muted:#5d6785;--card:#fff;--line:#dfe3f0;--acc:#0a6ed1;--acc2:#e9f2fd;--ok:#107e3e;--warn:#b25e00;--warnbg:#fff4e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--fg:#e8ecf8;--muted:#98a3c4;--card:#151d33;--line:#273352;--acc:#5aa9ff;--acc2:#16284a;--ok:#5fd68a;--warn:#ffb454;--warnbg:#2c2210}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:28px 16px 8px;max-width:1100px;margin:0 auto}
+h1{font-size:clamp(1.6rem,3.6vw,2.4rem);margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:760px;margin:0}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 56px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+nav button{font:inherit;padding:8px 16px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=search]{font:inherit;width:100%;max-width:420px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.sit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left;cursor:pointer;font:inherit;color:var(--fg)}
+.sit:hover,.sit:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px var(--acc2)}
+.sit b{display:block;margin-bottom:4px}.sit span{color:var(--muted);font-size:.88rem}
+.tag{display:inline-block;font-size:.72rem;padding:1px 8px;border-radius:10px;background:var(--acc2);color:var(--acc);margin-bottom:6px}
+.back{margin:6px 0 10px;font:inherit;border:0;background:none;color:var(--acc);cursor:pointer;padding:0}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 18px}
+.strip button{font:inherit;font-size:.85rem;padding:4px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.strip button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.strip i{color:var(--muted);font-style:normal}
+.step{display:grid;grid-template-columns:44px 1fr;gap:12px;margin-bottom:12px;scroll-margin-top:12px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;margin-top:4px}
+.body{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.body h3{margin:0 0 4px;font-size:1.05rem}
+code,.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--acc2);color:var(--acc);padding:1px 7px;border-radius:5px;font-size:.88em}
+.row{margin:6px 0;font-size:.95rem}.row small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-size:.68rem}
+.warn{background:var(--warnbg);border-left:3px solid var(--warn);padding:6px 10px;border-radius:4px;font-size:.92rem}
+.money{display:none;color:var(--ok)}.showm .money{display:block}
+.opts{margin:8px 0 14px;font-size:.9rem;color:var(--muted)}
+.quiz{background:var(--acc2);border-radius:12px;padding:12px 16px;margin-top:16px}
+.quiz button{font:inherit;margin:4px 6px 0 0;padding:5px 12px;border:1px solid var(--acc);background:var(--card);color:var(--fg);border-radius:8px;cursor:pointer}
+.res{margin-top:8px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--acc2)}
+dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--muted)}
+.foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:560px){.step{grid-template-columns:34px 1fr}.num{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<header>
+<h1>SAP Process Guide: what do I do next?</h1>
+<p class="lead">Pick the situation you are in. The guide shows the steps in order, in plain words: which transaction to use, what SAP creates, what money and stock do, and what to watch out for. Made for people new to SAP materials management (MM), warehouse management (WM) and sales (SD).</p>
+</header>
+<main>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="sit">Situations</button>
+  <button role="tab" aria-selected="false" data-tab="tc">Transaction codes</button>
+  <button role="tab" aria-selected="false" data-tab="gl">Glossary</button>
+</nav>
+<section id="v"></section>
+<p class="foot">Based on standard SAP ERP behaviour as commonly taught. Your company's system may differ (release such as ECC or S/4HANA, custom settings, approval rules, different movement types or document types). Always follow your company's procedure, and test in a training or quality system first. This is a learning aid, not official SAP documentation, and is not affiliated with SAP.</p>
+</main>
+<script>
+const S=[
+{id:"gr",tag:"Procurement",title:"I just posted a goods receipt (GR). What now?",sum:"Goods arrived against a purchase order and you posted movement 101.",
+steps:[
+{t:"Confirm the goods receipt posted",code:"MIGO / MB51",plain:"Check that SAP created a material document and that quantity, material and storage location are right. MB51 lists material documents for a material.",creates:"Material document (and an accounting document if the material is valued).",money:"Typical: stock value goes up and the GR/IR clearing account is credited (goods received, not yet invoiced).",watch:"A wrong quantity now becomes a wrong invoice match later. Fix it straight away (see 'I posted a GR by mistake')."},
+{t:"Check the stock is in the right bucket",code:"MMBE",plain:"MMBE shows stock by plant and storage location. Normally it lands in unrestricted-use stock. If quality inspection is switched on for the material, it lands in quality inspection stock until someone makes a usage decision (transaction QA32).",creates:"Nothing new; this is a check.",watch:"Stock in quality inspection or blocked cannot be sold or issued until released."},
+{t:"If the warehouse is managed in WM: put the goods away",code:"LT04 / LT01, then LT12",plain:"In a WM-managed storage location, the GR creates a transfer requirement. Turn it into a transfer order (a work instruction to move the pallet to a storage bin), then confirm the transfer order once the move is done.",creates:"Transfer order, then a confirmed transfer order and bin stock.",watch:"Until the transfer order is confirmed, the goods sit in the receiving area, not in a bin."},
+{t:"Match the supplier invoice (invoice verification)",code:"MIRO",plain:"When the supplier invoice arrives, enter it against the purchase order. SAP compares the invoice with the PO and the GR (the 'three-way match').",creates:"Invoice document and accounting document.",money:"Typical: GR/IR is cleared (debited) and the vendor account is credited.",watch:"If price or quantity differ beyond tolerance, the invoice is blocked for payment (see 'Invoice does not match')."},
+{t:"Finance pays the supplier",code:"F110",plain:"Accounts payable runs the payment program on the due date. You usually do not do this step, but it closes the loop.",creates:"Payment document.",money:"Typical: vendor account debited, bank credited.",watch:"Paying before the GR and invoice match is complete causes reconciliation work."}],
+quiz:{q:"The invoice arrives before the goods do. What does SAP compare it with?",o:["Only the purchase order","The purchase order and the goods receipt (three-way match)","Only the delivery note"],a:1,e:"The three-way match checks PO, goods receipt and invoice. If no GR exists yet, the invoice quantity has nothing to match."}},
+
+{id:"cret",tag:"Sales",title:"A customer wants to return goods (return order)",sum:"How to post a customer return and the credit that follows.",
+steps:[
+{t:"Create the return order",code:"VA01",plain:"Create a sales document of the returns order type (commonly RE), with reference to the original sales order or invoice so SAP copies the items and prices. Enter the return reason.",creates:"Return order (sales document).",watch:"Always reference the original document. Without it, price, quantity and eligibility are easy to get wrong. Some companies require approval first."},
+{t:"Create the returns delivery",code:"VL01N",plain:"Create a returns delivery (commonly delivery type LR) from the return order. This is the document for goods coming back to you.",creates:"Returns delivery.",watch:"If the goods never physically come back, there is no returns delivery; the customer only needs a credit (use a credit memo request instead)."},
+{t:"Post the goods receipt on the returns delivery",code:"VL02N",plain:"When the goods arrive, post goods receipt in the returns delivery. Standard movement types are 651 (returns to blocked stock) or 653 (returns to unrestricted stock); which one is used depends on setup. Blocked stock is the safe choice until inspection.",creates:"Material document (movement 651 or 653).",money:"Typical: stock value goes up and cost of goods sold is reversed.",watch:"Do not put damaged goods into unrestricted stock."},
+{t:"Inspect and decide what happens to the stock",code:"MIGO",plain:"If the goods are good, move them from blocked to unrestricted stock (movement 343). If they are damaged, scrap them (movement 551). Some companies send them back to the supplier.",creates:"Material document for the stock move or scrap.",money:"Scrap posts an expense. Moving to unrestricted stock does not change the stock value.",watch:"Scrapping usually needs a reason and a cost centre."},
+{t:"Issue the credit to the customer",code:"VF01",plain:"Create the billing document from the return order. It produces a credit memo, which reduces what the customer owes.",creates:"Credit memo and accounting document.",money:"Typical: revenue is reduced and the customer account is credited.",watch:"A delivery or billing block on the return order stops this step until someone releases it."}],
+quiz:{q:"A customer needs money back but is keeping the goods. Which document fits?",o:["Return order plus returns delivery","Credit memo request","Goods receipt"],a:1,e:"No goods move, so there is no returns delivery. A credit memo request (commonly type CR) triggers only the credit."}},
+
+{id:"vret",tag:"Procurement",title:"Send goods back to the supplier",sum:"Wrong, damaged or surplus goods you received and want to return.",
+steps:[
+{t:"Decide: has the invoice been posted already?",code:"ME23N / MB51",plain:"Open the purchase order history. If only the GR exists, the return fixes the quantity and you invoice only what is kept. If the invoice is posted, you will also need a credit memo from the supplier.",creates:"Nothing; this is a check.",watch:"This one question changes the rest of the steps."},
+{t:"Post the return delivery",code:"MIGO",plain:"In MIGO choose Return Delivery, reference the purchase order, tick the items and quantities and post. Movement type 122 reverses a goods receipt for a return; some companies use a returns purchase order item (tick 'Returns item' in the PO) which uses movement 161.",creates:"Material document (movement 122 or 161).",money:"Typical: stock value goes down, GR/IR goes back up.",watch:"Put the reason in the item text. Quantity cannot be more than what was received."},
+{t:"Ship the goods and keep the paperwork",code:"Company process",plain:"Print the return delivery note, pack the goods and give it to the carrier. Keep proof of delivery.",creates:"Delivery note (outside SAP or a printed output).",watch:"Without proof of return, suppliers can dispute the credit."},
+{t:"Get the credit",code:"MIRO",plain:"If the supplier has already invoiced you, they send a credit note. Enter it in MIRO as a credit memo with reference to the purchase order. If the invoice has not been posted yet, simply invoice the net quantity.",creates:"Credit memo and accounting document.",money:"Typical: vendor account debited and GR/IR cleared.",watch:"Credit amounts must match the returned quantity and price."}],
+quiz:{q:"Which movement type reverses a goods receipt as a return to the supplier?",o:["101","122","601"],a:1,e:"101 is goods receipt for a purchase order. 122 is return to the vendor. 601 is goods issue for a delivery."}},
+
+{id:"rev",tag:"Procurement",title:"I posted a GR by mistake (cancel it)",sum:"Cancel a wrongly posted goods receipt, or decide to return instead.",
+steps:[
+{t:"Check whether you can cancel",code:"MB51 / ME23N",plain:"Look at the PO history. You can cancel only if the goods are still in stock (nothing has been issued) and no invoice references the GR.",creates:"Nothing; this is a check.",watch:"If the goods have already been used or sold, cancelling will fail. Ask your supervisor."},
+{t:"If an invoice is already posted, cancel the invoice first",code:"MR8M",plain:"Cancel the invoice document so the GR is no longer referenced.",creates:"Reversal invoice document.",watch:"Cancel in this order: invoice first, then goods receipt."},
+{t:"Cancel the goods receipt",code:"MIGO",plain:"In MIGO choose Cancellation and enter the material document number. Movement type 102 reverses movement type 101. Only part wrong? Post a return (122) instead of cancelling.",creates:"Reversal material document (movement 102).",money:"Typical: stock value and GR/IR are reversed to the original state.",watch:"The posting date matters. Cancelling in a closed period may be refused."},
+{t:"Post the correct receipt",code:"MIGO",plain:"Receive again with the right quantity or material, and check the result in MMBE.",creates:"New material document.",watch:"Check delivery note against the PO line before posting."}],
+quiz:{q:"A GR was posted and an invoice now exists. What is the right order?",o:["Cancel the GR then cancel the invoice","Cancel the invoice then cancel the GR","Delete the PO"],a:1,e:"The invoice references the GR, so the invoice must be cancelled first."}},
+
+{id:"o2c",tag:"Sales",title:"Sell and ship: order to cash",sum:"From a customer order to the money arriving.",
+steps:[
+{t:"Create the sales order",code:"VA01",plain:"Enter the customer, material, quantity and delivery date. SAP checks price, credit limit and stock availability.",creates:"Sales order.",watch:"Blocked customers or credit limits can hold the order."},
+{t:"Create the outbound delivery",code:"VL01N",plain:"Turn the sales order into a delivery. This is the instruction to the warehouse to pick and ship.",creates:"Outbound delivery.",watch:"If stock is not available, SAP creates a partial delivery or none."},
+{t:"Pick the goods",code:"LT03 or in VL02N",plain:"Take the items from the shelf. In WM, picking uses a transfer order. In plain inventory management, enter the pick quantity in the delivery.",creates:"Transfer order (WM) or picked quantities.",watch:"Picked quantity must match what is physically packed."},
+{t:"Post goods issue (PGI)",code:"VL02N",plain:"When the goods leave, post goods issue. This is the moment stock goes down. Movement type 601 is goods issue for a delivery.",creates:"Material document (movement 601).",money:"Typical: cost of goods sold is debited and stock is credited.",watch:"Posted too early, stock is wrong; posted too late, billing is delayed. VL09 cancels a goods issue if needed."},
+{t:"Bill the customer",code:"VF01",plain:"Create the invoice from the delivery.",creates:"Billing document and accounting document.",money:"Typical: customer account debited, revenue credited.",watch:"Billing before goods issue is usually not possible."},
+{t:"Receive the payment",code:"F-28",plain:"Accounts receivable matches the customer payment to the invoice.",creates:"Incoming payment document.",money:"Typical: bank debited, customer account credited.",watch:"Open items stay until payment is assigned. Use the document flow in VA03 to see the whole chain."}],
+quiz:{q:"At which step does stock go down in a normal sale?",o:["Creating the sales order","Posting goods issue","Creating the invoice"],a:1,e:"Stock reduces when goods issue is posted (movement 601), not when the order or invoice is created."}},
+
+{id:"p2p",tag:"Procurement",title:"Buy: request to payment (procure to pay)",sum:"From needing something to paying the supplier.",
+steps:[
+{t:"Create the purchase requisition",code:"ME51N",plain:"An internal request: 'we need this material, this quantity, by this date'.",creates:"Purchase requisition.",watch:"Some companies require approval before it becomes an order."},
+{t:"Create the purchase order",code:"ME21N",plain:"The buyer turns the requisition into an order to a supplier with price and delivery date.",creates:"Purchase order.",watch:"A release strategy may require manager approval. Check status in ME23N."},
+{t:"Receive the goods",code:"MIGO",plain:"Post goods receipt against the PO (movement 101).",creates:"Material document.",money:"Typical: stock debited, GR/IR credited.",watch:"Receive against the PO, not without reference, so the three-way match works."},
+{t:"Enter the invoice",code:"MIRO",plain:"Invoice verification against the PO and GR.",creates:"Invoice document.",money:"Typical: GR/IR cleared, vendor credited.",watch:"Differences beyond tolerance block the invoice."},
+{t:"Pay the supplier",code:"F110",plain:"Accounts payable pays by due date.",creates:"Payment document.",money:"Typical: vendor debited, bank credited.",watch:"Early or duplicate payment is a control risk."}],
+quiz:{q:"What is the correct order?",o:["Invoice, order, receipt, request","Request, order, receipt, invoice, payment","Order, payment, request, receipt"],a:1,e:"Requisition, purchase order, goods receipt, invoice verification, payment."}},
+
+{id:"inv",tag:"Procurement",title:"The invoice does not match (blocked invoice)",sum:"Price or quantity differs between invoice, PO and GR.",
+steps:[
+{t:"Find out what differs",code:"MIRO / ME23N / MB51",plain:"Compare the three numbers: price in the PO, quantity in the goods receipt, and what the invoice says.",creates:"Nothing; this is a check.",watch:"Common causes: wrong price in the PO, partial delivery, invoice for more than was received."},
+{t:"Decide who is right",code:"Company process",plain:"If the supplier is right (agreed price change), update the PO. If you are right, ask for a corrected invoice or credit note. If it is a small acceptable difference, get approval to release.",creates:"Agreement, ideally in writing.",watch:"Do not release without approval."},
+{t:"Release or correct the invoice",code:"MRBR",plain:"MRBR lists invoices blocked for payment. Release one after the cause is solved, or cancel it with MR8M and enter a corrected one.",creates:"Released invoice, or a reversal and a new invoice.",watch:"Releasing hides the problem; make sure it is really solved."}],
+quiz:{q:"Which transaction releases invoices blocked for payment?",o:["MIGO","MRBR","VF01"],a:1,e:"MRBR is the release transaction for blocked invoices."}},
+
+{id:"cnt",tag:"Inventory",title:"The stock in SAP is different from the shelf",sum:"Physical inventory: count and correct differences.",
+steps:[
+{t:"Create the physical inventory document",code:"MI01",plain:"Choose the material and storage location to count. You can set a posting block so nobody moves stock while counting.",creates:"Physical inventory document.",watch:"Count when no movements happen, or note them."},
+{t:"Enter the count",code:"MI04",plain:"Type in what you counted, per item.",creates:"Counted quantities on the document.",watch:"Count carefully; a recount costs time."},
+{t:"Review the differences",code:"MI20",plain:"The list of differences shows book stock versus counted stock and the value.",creates:"Difference list.",watch:"Large differences need an explanation before posting."},
+{t:"Post the differences",code:"MI07",plain:"Posting changes system stock to equal the count. Movement 701 is an inventory gain and 702 an inventory loss.",creates:"Material document (movement 701 or 702).",money:"Typical: gains and losses go to an inventory difference account.",watch:"Posting is a financial event; usually needs approval."}],
+quiz:{q:"Counted stock is lower than SAP stock. Which movement posts the difference?",o:["701","702","101"],a:1,e:"702 is an inventory loss (counted less than book). 701 is a gain."}},
+
+{id:"tr",tag:"Inventory",title:"Move stock between storage locations or plants",sum:"Transfer postings in MIGO.",
+steps:[
+{t:"Choose the transfer type",code:"MIGO",plain:"Storage location to storage location in the same plant: movement 311. Plant to plant: movement 301. Both are one-step transfers; two-step variants exist (313 and 315) where the receiver confirms.",creates:"Nothing yet.",watch:"Pick the right variant: one-step means stock changes at once."},
+{t:"Post the transfer",code:"MIGO",plain:"Enter the material, quantity, the from and to locations, and post.",creates:"Material document.",money:"Typical: no value change within one plant; plant to plant moves value between plants.",watch:"Check the 'to' location exists for that material. Look at MMBE afterwards."},
+{t:"In WM: also move the pallets",code:"LT01 / LT12",plain:"If the locations are WM-managed, create and confirm a transfer order so bin stock matches.",creates:"Transfer order.",watch:"IM stock and WM bin stock must agree."}],
+quiz:{q:"Which movement moves stock between two storage locations in one plant?",o:["311","101","601"],a:0,e:"311 is transfer posting storage location to storage location (one-step)."}}
+];
+const GL=[["Plant","A site that produces, stores or sells goods; stock is kept per plant."],["Storage location","A place inside a plant where stock is kept, such as the main warehouse."],["Material master","The record that describes a material: name, units, price control and plant data."],["PR (purchase requisition)","An internal request to buy something."],["PO (purchase order)","A formal order to a supplier."],["GR (goods receipt)","Posting that goods arrived; increases stock. Movement type 101 for a PO."],["IR (invoice receipt)","Entering the supplier invoice; also called invoice verification (MIRO)."],["GR/IR clearing account","A temporary account holding the value of goods received but not yet invoiced."],["Three-way match","Comparing purchase order, goods receipt and invoice."],["PGI (post goods issue)","Posting that goods left the warehouse for a customer delivery; reduces stock (601)."],["Movement type","A three-digit code that tells SAP what kind of stock movement this is (101 receipt, 102 cancellation, 122 return to vendor, 601 issue, 311 transfer)."],["Material document","The record of a stock movement."],["Accounting document","The financial posting SAP creates automatically for valued movements."],["Unrestricted-use stock","Stock that is free to sell or use."],["Blocked stock","Stock held back, for example for a damaged return, until a decision."],["Quality inspection stock","Stock waiting for a quality check before release."],["Transfer requirement (TR)","A WM request to move goods; becomes a transfer order."],["Transfer order (TO)","A WM work instruction to move goods from one bin to another."],["Storage bin","The smallest storage place in a WM warehouse."],["Return order","A sales document for goods a customer sends back."],["Credit memo","A document that reduces the amount a customer owes."],["Document flow","The chain of linked documents for one process, such as order, delivery, invoice. Open it in the display view of a document."]];
+const $=id=>document.getElementById(id);let tab="sit",cur=null,showM=true;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function codes(c){return c.split(/\s*(?:\/|,|, then| or )\s*/).map(x=>x.trim()).filter(x=>/^[A-Z0-9\-]{3,6}$/.test(x))}
+function home(q){q=(q||"").toLowerCase();const list=S.filter(s=>!q||(s.title+s.sum+s.tag).toLowerCase().includes(q));
+  $("v").innerHTML='<input type="search" id="q" placeholder="Search situations, for example return" aria-label="Search situations" value="'+esc(q)+'"><div class="grid">'+list.map(s=>'<button class="sit" data-id="'+s.id+'"><span class="tag">'+s.tag+'</span><b>'+esc(s.title)+'</b><span>'+esc(s.sum)+'</span></button>').join("")+'</div>'+(list.length?"":"<p>No match. Try another word.</p>");
+  $("q").oninput=e=>{home(e.target.value);$("q").focus();$("q").setSelectionRange(99,99)};
+  $("v").querySelectorAll(".sit").forEach(b=>b.onclick=()=>open(b.dataset.id))}
+function open(id){cur=S.find(s=>s.id===id);window.scrollTo(0,0);
+  $("v").innerHTML='<button class="back" id="bk">&larr; All situations</button><span class="tag">'+cur.tag+'</span><h2 style="margin:0">'+esc(cur.title)+'</h2><p class="lead">'+esc(cur.sum)+'</p>'+
+  '<div class="strip">'+cur.steps.map((s,i)=>(i?'<i>&rarr;</i>':'')+'<button data-i="'+i+'">'+(i+1)+'. '+esc(s.t)+'</button>').join("")+'</div>'+
+  '<label class="opts"><input type="checkbox" id="mn" '+(showM?"checked":"")+'> Show money and stock effect (typical, standard setup)</label>'+
+  '<div id="st" class="'+(showM?"showm":"")+'">'+cur.steps.map((s,i)=>'<div class="step" id="s'+i+'"><div class="num">'+(i+1)+'</div><div class="body"><h3>'+esc(s.t)+'</h3><div class="row"><small>Transaction</small>'+(s.code==="Company process"?esc(s.code):s.code.split(/(\/| or |, then|,)/).map(x=>/^\s*[A-Z0-9\-]{3,6}\s*$/.test(x)?'<span class="code">'+esc(x.trim())+'</span>':esc(x)).join(" "))+'</div><div class="row"><small>In plain words</small>'+esc(s.plain)+'</div><div class="row"><small>What SAP creates</small>'+esc(s.creates)+'</div>'+(s.money?'<div class="row money"><small>Money and stock</small>'+esc(s.money)+'</div>':"")+'<div class="warn"><b>Watch out:</b> '+esc(s.watch)+'</div></div></div>').join("")+'</div>'+
+  '<div class="quiz"><b>Check yourself</b><p style="margin:6px 0">'+esc(cur.quiz.q)+'</p>'+cur.quiz.o.map((o,i)=>'<button data-a="'+i+'">'+esc(o)+'</button>').join("")+'<div class="res" id="rs" role="status"></div></div>';
+  $("bk").onclick=()=>home();$("mn").onchange=e=>{showM=e.target.checked;$("st").classList.toggle("showm",showM)};
+  $("v").querySelectorAll(".strip button").forEach(b=>b.onclick=()=>{$("s"+b.dataset.i).scrollIntoView({behavior:"smooth"});$("v").querySelectorAll(".strip button").forEach(x=>x.classList.toggle("on",x===b))});
+  $("v").querySelectorAll(".quiz button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===cur.quiz.a;$("rs").textContent=(ok?"Correct. ":"Not quite. ")+cur.quiz.e;$("rs").style.color=ok?"var(--ok)":"var(--warn)"})}
+function tcodes(){const m=new Map();S.forEach(s=>s.steps.forEach(st=>codes(st.code).forEach(c=>{if(!m.has(c))m.set(c,[]);m.get(c).push(st.t+" ("+s.title.split("(")[0].trim()+")")})));
+  const rows=[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  $("v").innerHTML='<p>Transaction codes used in this guide. Type a code in the SAP command field to open it. Codes can vary by system.</p><input type="search" id="q" placeholder="Filter codes" aria-label="Filter codes"><table><thead><tr><th>Code</th><th>Used for</th></tr></thead><tbody id="tb"></tbody></table>';
+  const fill=q=>{$("tb").innerHTML=rows.filter(r=>!q||(r[0]+r[1].join(" ")).toLowerCase().includes(q.toLowerCase())).map(r=>'<tr><td><span class="code">'+r[0]+'</span></td><td>'+esc([...new Set(r[1])].slice(0,3).join("; "))+'</td></tr>').join("")};fill("");$("q").oninput=e=>fill(e.target.value)}
+function gloss(){$("v").innerHTML='<input type="search" id="q" placeholder="Search terms" aria-label="Search terms"><dl id="dl"></dl>';const fill=q=>{$("dl").innerHTML=GL.filter(g=>!q||(g[0]+g[1]).toLowerCase().includes(q.toLowerCase())).map(g=>"<dt>"+esc(g[0])+"</dt><dd>"+esc(g[1])+"</dd>").join("")};fill("");$("q").oninput=e=>fill(e.target.value)}
+function show(){window.scrollTo(0,0);({sit:()=>home(),tc:tcodes,gl:gloss})[tab]()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));show()});
+home();
+window.__open=open;
+</script>
+</body>
+</html>
