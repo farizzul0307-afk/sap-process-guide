@@ -41,6 +41,7 @@ code,.code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--ac
 table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--acc2)}
 dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 6px}.chain i{color:var(--muted);font-style:normal}.mod{font:inherit;background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;text-align:left}.mod b{display:block}.mod span{font-size:.78rem;opacity:.9}.pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:12px 0}.pre ul{margin:6px 0 0;padding-left:20px}.note{color:var(--muted);font-size:.85rem}
 .foot{color:var(--muted);font-size:.82rem;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:560px){.step{grid-template-columns:34px 1fr}.num{width:30px;height:30px}}
 </style>
@@ -53,6 +54,7 @@ dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:2px 0 0;color:var(--mut
 <main>
 <nav role="tablist" aria-label="Sections">
   <button role="tab" aria-selected="true" data-tab="sit">Situations</button>
+  <button role="tab" aria-selected="false" data-tab="fl">Start to finish</button>
   <button role="tab" aria-selected="false" data-tab="tc">Transaction codes</button>
   <button role="tab" aria-selected="false" data-tab="gl">Glossary</button>
 </nav>
@@ -136,6 +138,64 @@ steps:[
 {t:"In WM: also move the pallets",code:"LT01 / LT12",plain:"If the locations are WM-managed, create and confirm a transfer order so bin stock matches.",creates:"Transfer order.",watch:"IM stock and WM bin stock must agree."}],
 quiz:{q:"Which movement moves stock between two storage locations in one plant?",o:["311","101","601"],a:0,e:"311 is transfer posting storage location to storage location (one-step)."}}
 ];
+const MODS=[
+{id:"mm",tag:"MM",title:"MM: Materials management (buying and stock)",sum:"Starts when someone needs a material. Ends when the supplier is paid.",
+starts:["Material master (MM01): describes what the material is","Vendor master (XK01 in ECC, business partner BP in S/4HANA): who you buy from","Purchasing info record (ME11), optional: agreed price for a vendor and material"],
+steps:[
+{t:"A need appears",code:"ME51N / MD01",plain:"Someone asks for a material by creating a purchase requisition, or the planning run (MRP) creates one automatically when stock is too low.",creates:"Purchase requisition.",watch:"Auto-created requisitions depend on correct planning settings in the material master."},
+{t:"Ask suppliers for prices (optional)",code:"ME41",plain:"Send a request for quotation to suppliers and compare their quotes. Many companies skip this for regular materials with an agreed price.",creates:"Request for quotation.",watch:"Not every company uses this step."},
+{t:"Order from the supplier",code:"ME21N",plain:"Create the purchase order. It fixes material, quantity, price, delivery date and vendor.",creates:"Purchase order.",watch:"A release strategy may need approval before the order is final (release in ME29N)."},
+{t:"Receive the goods",code:"MIGO",plain:"When goods arrive, post goods receipt against the PO (movement 101).",creates:"Material document.",money:"Typical: stock debited, GR/IR credited.",watch:"From here the goods go to quality inspection (QM) or warehouse putaway (WM) if those are active."},
+{t:"Enter the invoice",code:"MIRO",plain:"Invoice verification compares the invoice with the PO and the goods receipt.",creates:"Invoice document.",money:"Typical: GR/IR cleared, vendor credited.",watch:"Differences beyond tolerance block the invoice."},
+{t:"Pay and monitor stock",code:"F110 / MMBE",plain:"Finance pays on the due date. You keep checking stock with MMBE and movements with MB51.",creates:"Payment document.",money:"Typical: vendor debited, bank credited.",watch:"Stock in MM is by plant and storage location; the exact bin is a WM matter."}],
+next:"Goods receipt hands over to QM (inspection) and WM (putaway)."},
+
+{id:"qm",tag:"QM",title:"QM: Quality management (inspection)",sum:"Starts when a quality check is triggered, usually by a goods receipt. Ends with a usage decision.",
+starts:["Quality view in the material master (MM01 or MM02): switches inspection on and sets the inspection type (for example 01 for goods receipt from a purchase order)","Inspection characteristics (QS21) and inspection plan (QP01): what to check and how","Vendor and sampling settings, where used"],
+steps:[
+{t:"Goods receipt triggers an inspection lot",code:"MIGO",plain:"When goods arrive for a material with inspection switched on, SAP creates an inspection lot automatically and puts the stock into quality inspection stock.",creates:"Inspection lot and material document.",watch:"The stock cannot be used until the lot gets a usage decision."},
+{t:"Find and review the lot",code:"QA32 / QA03",plain:"QA32 lists inspection lots by plant, material or date. QA03 displays one lot with its inspection plan and sample.",creates:"Nothing new; this is a check.",watch:"Look at the lot's start and end dates."},
+{t:"Inspect and record the results",code:"QE01",plain:"Take the samples, measure, and enter the results against each characteristic. Results outside the limits are rejected.",creates:"Inspection results.",watch:"Record against the right operation and characteristic."},
+{t:"Make the usage decision",code:"QA11",plain:"Decide to accept or reject the lot. The decision and its code decide where the stock goes.",creates:"Usage decision and a stock posting.",money:"Accepted stock moves to unrestricted stock. Rejected stock can move to blocked stock, be returned to the vendor or be scrapped.",watch:"The usage decision is what releases the stock. Check the posting result in MMBE."},
+{t:"Record a defect and follow up",code:"QM01",plain:"If goods failed, create a quality notification to record the defect and the complaint to the supplier, and link it to the return.",creates:"Quality notification.",watch:"Follow the supplier return process (send goods back to the supplier)."}],
+next:"An accepted lot releases stock to the warehouse (WM) or to production (PP). A rejected lot goes to returns."},
+
+{id:"wm",tag:"WM",title:"WM: Warehouse management (bins and movements)",sum:"Starts when goods need to move inside a warehouse. Ends with confirmed bin stock.",
+starts:["Warehouse structure: warehouse number, storage types, sections and storage bins (create bins with LS01N)","The plant storage location must be linked to a warehouse number","Material put-away and picking settings (storage type search)"],
+steps:[
+{t:"A trigger creates a transfer requirement",code:"MIGO / VL31N / VL01N",plain:"A goods receipt, an inbound delivery (VL31N) or an outbound delivery (VL01N) tells WM that something must move. This becomes a transfer requirement or a delivery to work from.",creates:"Transfer requirement or delivery.",watch:"If nothing appears, check that the storage location is WM-managed."},
+{t:"Create the transfer order",code:"LT04 / LT03 / LT0F / LT01",plain:"A transfer order is the work instruction: take this pallet from here and put it there. LT04 creates one for a transfer requirement, LT03 for an outbound delivery, LT0F for an inbound delivery and LT01 manually. SAP proposes the bins.",creates:"Transfer order.",watch:"Use the right transaction for the source document."},
+{t:"Do the move and confirm",code:"LT12",plain:"The operator moves the goods and confirms the transfer order. Differences are recorded at confirmation.",creates:"Confirmed transfer order and updated bin stock.",watch:"Until confirmation, SAP treats the goods as still in transit."},
+{t:"Check stock in the warehouse",code:"LS24 / LX02",plain:"LS24 shows stock for a material by bin; LX02 shows stock per bin.",creates:"Nothing new; this is a check.",watch:"Inventory Management (MMBE) and WM (LX02) should agree."},
+{t:"Pick for an outbound delivery",code:"LT03 / LT12",plain:"For a sale, create the transfer order from the delivery, pick the goods and confirm it.",creates:"Picking transfer order.",watch:"Goods issue is posted after picking."},
+{t:"Post goods issue",code:"VL02N",plain:"When the goods leave the dock, post goods issue (movement 601) so the stock and the sale are updated.",creates:"Material document.",money:"Typical: cost of goods sold debited, stock credited.",watch:"After this, billing (SD) can happen."}],
+next:"Goods issue hands over to SD billing."},
+
+{id:"pp",tag:"PP",title:"PP: Production planning (making things)",sum:"Starts with demand for a product you make. Ends with finished goods in stock and the order settled.",
+starts:["Material master with planning (MRP) settings (MM01)","Bill of materials, BOM (CS01): which parts go into the product","Work centre (CR01) and routing (CA01): where and how it is made"],
+steps:[
+{t:"Demand appears",code:"VA01 / MD61",plain:"Demand comes from sales orders or from a sales forecast entered as planned independent requirements.",creates:"Sales order or planned independent requirement.",watch:"Wrong forecasts lead to wrong production plans."},
+{t:"Run planning (MRP)",code:"MD01 / MD04",plain:"The planning run compares demand with stock and creates planned orders for parts you make and purchase requisitions for parts you buy. MD04 shows the stock and requirements list. (S/4HANA uses MD01N.)",creates:"Planned orders and purchase requisitions.",watch:"Planned orders are suggestions, not yet real orders."},
+{t:"Turn the planned order into a production order",code:"CO01 / MD04",plain:"Convert the planned order to a production order (for example from MD04) or create one directly with CO01. SAP copies the BOM and routing and checks material availability.",creates:"Production order.",watch:"Check material availability before releasing."},
+{t:"Release the production order",code:"CO02",plain:"Release the order so that shop-floor work and goods issues are allowed.",creates:"Released production order.",watch:"Unreleased orders cannot be confirmed."},
+{t:"Issue the components",code:"MIGO",plain:"Post goods issue of the parts to the order (movement 261), unless backflushing issues them automatically.",creates:"Material document (movement 261).",money:"Typical: stock credited, work in process debited.",watch:"Components must be in unrestricted stock."},
+{t:"Confirm the work",code:"CO11N",plain:"Report the quantity made and the time used at each operation.",creates:"Order confirmation.",watch:"Confirm each operation or the whole order as your setup requires."},
+{t:"Receive the finished goods",code:"MIGO",plain:"Post goods receipt for the production order (movement 101 for order). The finished goods enter stock.",creates:"Material document.",money:"Typical: stock debited, work in process credited.",watch:"The goods may be inspected by QM first."},
+{t:"Close the order",code:"CO02 / KO88",plain:"Mark the order technically complete (TECO), then settle it so the cost moves to stock or cost accounts.",creates:"Settlement document.",watch:"Settlement is usually done by controlling."}],
+next:"Finished goods go to quality inspection (QM), warehouse (WM) and then sale (SD)."},
+
+{id:"sd",tag:"SD",title:"SD: Sales and distribution (selling and billing)",sum:"Starts when a customer asks for something. Ends when payment is received.",
+starts:["Customer master (XD01 in ECC, business partner BP in S/4HANA)","Material master with sales data (MM01)","Pricing condition records (VK11): the price of each material and customer"],
+steps:[
+{t:"Customer enquiry or quotation (optional)",code:"VA11 / VA21",plain:"Record an enquiry or give a quotation. Many sales start directly with an order.",creates:"Inquiry or quotation.",watch:"A quotation can be copied into a sales order."},
+{t:"Create the sales order",code:"VA01",plain:"Enter what the customer buys. SAP determines price, checks credit and checks availability.",creates:"Sales order.",watch:"Stock availability is checked here, but stock is not yet reduced."},
+{t:"Create the outbound delivery",code:"VL01N",plain:"Turn the order into a delivery for the warehouse.",creates:"Outbound delivery.",watch:"This triggers WM picking if the warehouse uses WM."},
+{t:"Pick and pack",code:"LT03 / VL02N",plain:"Take the goods from the bins, pack them and confirm the pick.",creates:"Pick confirmation or transfer order.",watch:"The picked quantity can differ from the ordered quantity."},
+{t:"Post goods issue",code:"VL02N",plain:"When the goods leave, post goods issue (movement 601).",creates:"Material document.",money:"Typical: cost of goods sold debited, stock credited.",watch:"Stock goes down at this step."},
+{t:"Bill the customer",code:"VF01",plain:"Create the invoice from the delivery.",creates:"Billing document.",money:"Typical: customer debited, revenue credited.",watch:"A billing block holds the invoice back."},
+{t:"Collect the payment",code:"F-28",plain:"Accounts receivable matches the payment to the invoice.",creates:"Incoming payment.",money:"Typical: bank debited, customer credited.",watch:"Open items remain until matched."}],
+next:"A customer return goes back through the return order process."}
+];
 const GL=[["Plant","A site that produces, stores or sells goods; stock is kept per plant."],["Storage location","A place inside a plant where stock is kept, such as the main warehouse."],["Material master","The record that describes a material: name, units, price control and plant data."],["PR (purchase requisition)","An internal request to buy something."],["PO (purchase order)","A formal order to a supplier."],["GR (goods receipt)","Posting that goods arrived; increases stock. Movement type 101 for a PO."],["IR (invoice receipt)","Entering the supplier invoice; also called invoice verification (MIRO)."],["GR/IR clearing account","A temporary account holding the value of goods received but not yet invoiced."],["Three-way match","Comparing purchase order, goods receipt and invoice."],["PGI (post goods issue)","Posting that goods left the warehouse for a customer delivery; reduces stock (601)."],["Movement type","A three-digit code that tells SAP what kind of stock movement this is (101 receipt, 102 cancellation, 122 return to vendor, 601 issue, 311 transfer)."],["Material document","The record of a stock movement."],["Accounting document","The financial posting SAP creates automatically for valued movements."],["Unrestricted-use stock","Stock that is free to sell or use."],["Blocked stock","Stock held back, for example for a damaged return, until a decision."],["Quality inspection stock","Stock waiting for a quality check before release."],["Transfer requirement (TR)","A WM request to move goods; becomes a transfer order."],["Transfer order (TO)","A WM work instruction to move goods from one bin to another."],["Storage bin","The smallest storage place in a WM warehouse."],["Return order","A sales document for goods a customer sends back."],["Credit memo","A document that reduces the amount a customer owes."],["Document flow","The chain of linked documents for one process, such as order, delivery, invoice. Open it in the display view of a document."]];
 const $=id=>document.getElementById(id);let tab="sit",cur=null,showM=true;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -153,15 +213,26 @@ function open(id){cur=S.find(s=>s.id===id);window.scrollTo(0,0);
   $("bk").onclick=()=>home();$("mn").onchange=e=>{showM=e.target.checked;$("st").classList.toggle("showm",showM)};
   $("v").querySelectorAll(".strip button").forEach(b=>b.onclick=()=>{$("s"+b.dataset.i).scrollIntoView({behavior:"smooth"});$("v").querySelectorAll(".strip button").forEach(x=>x.classList.toggle("on",x===b))});
   $("v").querySelectorAll(".quiz button").forEach(b=>b.onclick=()=>{const ok=+b.dataset.a===cur.quiz.a;$("rs").textContent=(ok?"Correct. ":"Not quite. ")+cur.quiz.e;$("rs").style.color=ok?"var(--ok)":"var(--warn)"})}
-function tcodes(){const m=new Map();S.forEach(s=>s.steps.forEach(st=>codes(st.code).forEach(c=>{if(!m.has(c))m.set(c,[]);m.get(c).push(st.t+" ("+s.title.split("(")[0].trim()+")")})));
+function flows(q){const mods=MODS;
+  $("v").innerHTML='<p class="lead" style="margin-bottom:10px">See how a process starts in each area and where it hands over to the next. Pick a module.</p><div class="chain" id="chain">'+[["mm","MM","Buy"],["qm","QM","Inspect"],["wm","WM","Store and move"],["pp","PP","Make"],["sd","SD","Sell and ship"]].map((m,i)=>(i?'<i>&rarr;</i>':'')+'<button class="mod" data-id="'+m[0]+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>').join("")+'</div><p class="note">A typical goods journey: MM buys, QM inspects, WM stores and moves, PP makes, SD sells and ships. Not every company uses every module, and production can also start the chain.</p><div class="grid">'+mods.map(m=>'<button class="sit" data-id="'+m.id+'"><span class="tag">'+m.tag+'</span><b>'+esc(m.title)+'</b><span>'+esc(m.sum)+'</span></button>').join("")+'</div>';
+  $("v").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openFlow(b.dataset.id))}
+function openFlow(id){const m=MODS.find(x=>x.id===id);window.scrollTo(0,0);
+  $("v").innerHTML='<button class="back" id="bk">&larr; All modules</button><span class="tag">'+m.tag+'</span><h2 style="margin:0">'+esc(m.title)+'</h2><p class="lead">'+esc(m.sum)+'</p>'+
+  '<div class="pre"><b>Before it can start (master data)</b><ul>'+m.starts.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>'+
+  '<div class="strip">'+m.steps.map((s,i)=>(i?'<i>&rarr;</i>':'')+'<button data-i="'+i+'">'+(i+1)+'. '+esc(s.t)+'</button>').join("")+'</div>'+
+  '<div id="st" class="showm">'+m.steps.map((s,i)=>'<div class="step" id="s'+i+'"><div class="num">'+(i+1)+'</div><div class="body"><h3>'+esc(s.t)+'</h3><div class="row"><small>Transaction</small>'+s.code.split(/(\/| or |,)/).map(x=>/^\s*[A-Z0-9\-]{3,6}\s*$/.test(x)?'<span class="code">'+esc(x.trim())+'</span>':esc(x)).join(" ")+'</div><div class="row"><small>In plain words</small>'+esc(s.plain)+'</div><div class="row"><small>What SAP creates</small>'+esc(s.creates)+'</div>'+(s.money?'<div class="row money"><small>Money and stock</small>'+esc(s.money)+'</div>':"")+'<div class="warn"><b>Watch out:</b> '+esc(s.watch)+'</div></div></div>').join("")+'</div>'+
+  '<div class="quiz"><b>Hands over to</b><p style="margin:6px 0 0">'+esc(m.next)+'</p></div>';
+  $("bk").onclick=()=>flows();
+  $("v").querySelectorAll(".strip button").forEach(b=>b.onclick=()=>{$("s"+b.dataset.i).scrollIntoView({behavior:"smooth"});$("v").querySelectorAll(".strip button").forEach(x=>x.classList.toggle("on",x===b))})}
+function tcodes(){const m=new Map();[...S,...MODS].forEach(s=>s.steps.forEach(st=>codes(st.code).forEach(c=>{if(!m.has(c))m.set(c,[]);m.get(c).push(st.t+" ("+s.title.split("(")[0].trim()+")")})));
   const rows=[...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
   $("v").innerHTML='<p>Transaction codes used in this guide. Type a code in the SAP command field to open it. Codes can vary by system.</p><input type="search" id="q" placeholder="Filter codes" aria-label="Filter codes"><table><thead><tr><th>Code</th><th>Used for</th></tr></thead><tbody id="tb"></tbody></table>';
   const fill=q=>{$("tb").innerHTML=rows.filter(r=>!q||(r[0]+r[1].join(" ")).toLowerCase().includes(q.toLowerCase())).map(r=>'<tr><td><span class="code">'+r[0]+'</span></td><td>'+esc([...new Set(r[1])].slice(0,3).join("; "))+'</td></tr>').join("")};fill("");$("q").oninput=e=>fill(e.target.value)}
 function gloss(){$("v").innerHTML='<input type="search" id="q" placeholder="Search terms" aria-label="Search terms"><dl id="dl"></dl>';const fill=q=>{$("dl").innerHTML=GL.filter(g=>!q||(g[0]+g[1]).toLowerCase().includes(q.toLowerCase())).map(g=>"<dt>"+esc(g[0])+"</dt><dd>"+esc(g[1])+"</dd>").join("")};fill("");$("q").oninput=e=>fill(e.target.value)}
-function show(){window.scrollTo(0,0);({sit:()=>home(),tc:tcodes,gl:gloss})[tab]()}
+function show(){window.scrollTo(0,0);({sit:()=>home(),fl:flows,tc:tcodes,gl:gloss})[tab]()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));show()});
 home();
-window.__open=open;
+window.__open=open;window.__flow=openFlow;
 </script>
 </body>
 </html>
